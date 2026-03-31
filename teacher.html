@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <base target="_top">
+  <?!= include('_styles'); ?>
+  <style>
+    :root{ --c:#66bb6a; --cl:#e8f5e9; --cd:#1b5e20; }
+
+    /* ── ログイン ─────────────────────────────────── */
+    .lw{max-width:440px;margin:0 auto;padding-top:2rem}
+    .fs{animation:fu .22s ease both}
+    .fe{display:none;color:#e53e3e;font-size:.83rem;margin-top:.3rem}
+    @keyframes fu{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+    /* ── ヘッダー ────────────────────────────────── */
+    #mh{display:none;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.07);
+        padding:.55rem 1rem;position:sticky;top:0;z-index:100}
+    .hi{max-width:1020px;margin:0 auto;display:flex;align-items:center;gap:.75rem}
+
+    /* ── ダッシュボード共通 ──────────────────────── */
+    .dt{background:#fff;border-radius:1.25rem;padding:.9rem 1.25rem;
+        display:flex;align-items:center;gap:.9rem;margin-bottom:1.1rem;
+        box-shadow:0 2px 10px rgba(0,0,0,.06)}
+    .av{width:2.6rem;height:2.6rem;border-radius:50%;background:var(--cl);
+        display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0}
+    .tb{display:flex;background:#f3f4f6;border-radius:1rem;padding:.22rem;gap:.22rem;margin-bottom:1.1rem}
+    .tn{flex:1;padding:.45rem;border:none;border-radius:.78rem;background:transparent;
+        font-family:'Zen Maru Gothic',sans-serif;font-size:.82rem;font-weight:500;
+        cursor:pointer;color:var(--text-sub);transition:all .18s}
+    .tn.on{background:#fff;color:var(--cd);box-shadow:0 1px 5px rgba(0,0,0,.1)}
+
+    /* ── ラウンドタブ / ツールバー ───────────────── */
+    .rt{border:2px solid #e2e8f0;border-radius:.75rem;padding:.3rem .8rem;
+        font-family:'Zen Maru Gothic',sans-serif;font-size:.84rem;font-weight:500;
+        background:#fff;cursor:pointer;transition:all .15s;color:var(--text-sub)}
+    .rt.on{border-color:var(--c);background:var(--cl);color:var(--cd)}
+    .tbar{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem}
+
+    /* ── サブ選択エリア ──────────────────────────── */
+    .sbox{background:#fff;border-radius:1rem;padding:.85rem 1.1rem;
+          margin-bottom:1rem;box-shadow:0 2px 8px rgba(0,0,0,.06);
+          display:flex;align-items:center;flex-wrap:wrap;gap:.65rem}
+    .sl{font-size:.85rem;font-weight:700;color:var(--cd);white-space:nowrap}
+
+    /* ── ブロックインジケーター ──────────────────── */
+    .blk{display:inline-block;width:1.7rem;height:1.3rem;border-radius:.2rem;
+         margin:.08rem;vertical-align:middle}
+    .ind-cat{margin-bottom:1.1rem}
+    .ind-cat:last-child{margin-bottom:0}
+    .ind-lbl{font-size:.9rem;font-weight:700;margin-bottom:.45rem;color:#333}
+    .ind-row{display:flex;align-items:center;gap:.4rem;margin-bottom:.25rem}
+    .ind-rnd{width:2.5rem;font-size:.76rem;color:#888;text-align:right;flex-shrink:0}
+    .ind-blks{flex-shrink:0;line-height:1}
+    .ind-pct{font-size:.85rem;font-weight:700;margin-left:.25rem;min-width:4rem;color:#333}
+    .ind-na{font-size:.76rem;color:#aaa;margin-left:.4rem;font-style:italic}
+
+    /* ── レポートカード ──────────────────────────── */
+    .rc{background:#fff;border-radius:1.5rem;box-shadow:0 4px 20px rgba(0,0,0,.08);overflow:hidden}
+    .rh{background:linear-gradient(135deg,#e0f7fa,#e8f5e9,#fff8e1);
+        padding:.75rem 1.25rem;display:flex;flex-wrap:wrap;
+        align-items:center;gap:.45rem;border-bottom:1px solid #e2e8f0}
+    .rb{display:flex}
+    .rl{width:45%;border-right:1px solid #f0f4f8;padding:1.1rem 1rem}
+    .rr{flex:1;padding:1.1rem 1rem;display:flex;flex-direction:column;gap:.6rem}
+    @media(max-width:640px){.rb{flex-direction:column}.rl{width:100%;border-right:none;border-bottom:1px solid #f0f4f8}}
+    .rsec{font-size:.82rem;font-weight:700;color:var(--text-sub);
+          border-left:3px solid;padding-left:.5rem;margin-bottom:.8rem}
+
+    /* ── AI考察カード ────────────────────────────── */
+    .ac{border-radius:1rem;padding:.85rem 1rem;border:1.5px solid #e0e0e0;background:#f9f9f9}
+    .atg{display:inline-block;border-radius:1rem;padding:.11rem .75rem;
+         font-size:.78rem;font-weight:700;color:#fff;margin-bottom:.4rem}
+    .atg-g{background:#4caf50}.atg-c{background:#ff9800}
+    .atx{font-size:.87rem;line-height:1.9;color:#333}
+    .aem{font-size:.85rem;color:#aaa;font-style:italic}
+    .agen{text-align:center;padding:.25rem 0}
+    .agen p{font-size:.75rem;color:#888;margin-top:.25rem}
+
+    /* ── メッセージフッター ──────────────────────── */
+    .rf{background:#fff9c4;border-radius:.75rem;padding:.6rem 1.1rem;
+        margin:.5rem;display:flex;align-items:flex-start;gap:.5rem;flex-wrap:wrap}
+    .rfl{font-size:.82rem;font-weight:700;color:#5d4037;white-space:nowrap;flex-shrink:0}
+    .rfm{font-size:.9rem;color:#5d4037;flex:1;line-height:1.7}
+    .me{display:none;width:100%}
+    .mt{width:100%;border:2px solid #e2e8f0;border-radius:.75rem;padding:.5rem .85rem;
+        font-family:'Zen Maru Gothic',sans-serif;font-size:.9rem;resize:vertical;
+        min-height:3rem;outline:none;box-sizing:border-box;background:#fff}
+    .mt:focus{border-color:var(--ocean)}
+
+    /* ── 全学年テーブル ──────────────────────────── */
+    .ct{width:100%;border-collapse:collapse;background:#fff}
+    .ct th{background:#f8fafc;padding:.55rem .85rem;font-size:.8rem;font-weight:700;
+           color:var(--text-sub);text-align:left;border-bottom:2px solid #e2e8f0}
+    .ct td{padding:.5rem .85rem;font-size:.85rem;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+    .ct tr:last-child td{border-bottom:none}
+    .ct tr:hover td{background:#fafcff;cursor:pointer}
+    .sp{display:inline-block;border-radius:.5rem;padding:.1rem .5rem;font-size:.8rem;font-weight:700}
+
+    /* ── アコーディオン（全学年）────────────────── */
+    .ga{border-radius:1rem;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.07);margin-bottom:.85rem}
+    .gah{display:flex;align-items:center;gap:.75rem;padding:.75rem 1.1rem;
+         background:linear-gradient(135deg,#e8f5e9,#e0f7fa);
+         cursor:pointer;font-weight:700;color:var(--cd)}
+    .gah:hover{background:linear-gradient(135deg,#c8e6c9,#b2ebf2)}
+    .gac{background:#fff;border-top:1px solid #e2e8f0;display:none}
+    .gac.open{display:block}
+
+    /* ── 個票バッジ ──────────────────────────────── */
+    .stag{display:inline-block;background:#ede7f6;color:#4527a0;border-radius:.5rem;
+          padding:.1rem .55rem;font-size:.76rem;font-weight:700;margin-left:.4rem}
+
+    /* ═══════════════════════════════════════════════════════
+       印刷専用スタイル（A4横・最適化）
+    ═══════════════════════════════════════════════════════ */
+    #pa{display:none}
+    @media print{
+      @page{size:A4 landscape;margin:6mm 7mm}
+      body>*:not(#pa){display:none!important}
+      #pa{display:block!important;font-family:'Zen Maru Gothic',sans-serif;
+          box-sizing:border-box;height:calc(210mm - 12mm)}
+      *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+
+      .pp{display:flex;flex-direction:column;height:100%;gap:0}
+
+      /* ヘッダー */
+      .ph{background:linear-gradient(135deg,#e0f7fa,#e8f5e9,#fff8e1);
+          padding:3mm 6mm;display:flex;align-items:center;
+          gap:.5rem;border-bottom:2.5px solid #b2dfdb;flex-shrink:0}
+      .ph .psc{font-size:8.5pt;color:#546e7a}
+      .ph .pcl{font-size:13pt;font-weight:700;color:#1b5e20}
+      .ph .ptl{font-size:8pt;color:#546e7a;flex:1}
+      .ph .prn{font-size:10pt;font-weight:700;color:#00838f;
+               background:#e0f7fa;border-radius:1rem;padding:.15rem .7rem}
+      .ph .pdt{font-size:7.5pt;color:#90a4ae;white-space:nowrap}
+      .ph .pstag{font-size:7.5pt;background:#ede7f6;color:#4527a0;
+                  border-radius:.4rem;padding:.1rem .5rem}
+
+      /* ボディ（2カラム）─ 左列を広く取る */
+      .pbody{display:flex;gap:1mm;flex:1;overflow:hidden;padding:3.5mm 0 0}
+
+      /* 左カラム（インジケーター）：58% で広く */
+      .plft{width:56%;flex-shrink:0;display:flex;flex-direction:column}
+      /* 右カラム（AI考察）：残り幅 */
+      .prgt{flex:1;display:flex;flex-direction:column;gap:3mm}
+
+      /* セクションタイトル */
+      .pst{font-size:8.5pt;font-weight:700;color:#78909c;
+           border-left:3px solid #78909c;padding-left:.4rem;margin-bottom:3mm;flex-shrink:0}
+
+      /* ブロック（印刷）─ 大きめに */
+      .pblk{display:inline-block;width:2.6rem;height:1.9rem;
+            border-radius:.25rem;margin:.1rem;vertical-align:middle}
+      .pic{margin-bottom:6.5mm}
+      .pil{font-size:11.5pt;font-weight:700;margin-bottom:2.5mm;color:#1b5e20}
+      .pir{display:flex;align-items:center;gap:.5rem;margin-bottom:2.5mm}
+      .pin{width:2.8rem;font-size:9pt;color:#888;text-align:right;flex-shrink:0}
+      .pipc{font-size:11pt;font-weight:700;margin-left:.4rem;min-width:3.6rem;color:#333}
+
+      /* AIカード（印刷） */
+      .pac{border-radius:.5rem;padding:3mm 4mm;border:1.5px solid #e0e0e0;
+           background:#f9f9f9;flex:1;min-height:0;overflow:hidden}
+      .patg{display:inline-block;border-radius:1rem;padding:.15rem .7rem;
+            font-size:10pt;font-weight:700;color:#fff;margin-bottom:2.5mm}
+      .patg-g{background:#4caf50}.patg-c{background:#ff9800}
+      .patx{font-size:11pt;line-height:1.85;color:#333}
+
+      /* メッセージフッター（印刷）*/
+      .pmsg{background:#fff9c4;border-radius:.4rem;
+            padding:2.5mm 5mm;flex-shrink:0;
+            display:flex;align-items:flex-start;gap:.4rem;margin-top:3mm}
+      .pml{font-size:11pt;font-weight:700;color:#5d4037;flex-shrink:0}
+      .pmt{font-size:11pt;color:#5d4037;line-height:1.85}
+    }
+  </style>
+</head>
+<body style="min-height:100vh;background:linear-gradient(135deg,#e8f5e9 0%,#f1f8e9 60%,#e0f7fa 100%)">
+
+<!-- 印刷専用エリア -->
+<div id="pa"></div>
+
+<!-- ── ヘッダー ────────────────────────────────────── -->
+<header id="mh">
+  <div class="hi">
+    <div style="font-size:1.3rem">👩‍🏫</div>
+    <div style="flex:1">
+      <div style="font-size:.72rem;color:var(--text-sub)">教師用ページ</div>
+      <div style="font-size:.93rem;font-weight:700;color:var(--cd)" id="hName">-</div>
+    </div>
+    <div id="hRound" class="badge badge-ocean" style="display:none"></div>
+    <button class="btn btn-gray" onclick="doLogout()" style="font-size:.8rem;padding:.35rem .85rem">ログアウト</button>
+  </div>
+</header>
+
+<main style="max-width:1020px;margin:0 auto;padding:1.25rem 1rem 5rem">
+
+<!-- ===== ログイン ===== -->
+<div id="vL">
+  <div class="lw">
+    <div class="card">
+      <div style="text-align:center;margin-bottom:1.75rem">
+        <div style="font-size:2.8rem;margin-bottom:.35rem">👩‍🏫</div>
+        <h1 style="font-size:1.4rem;font-weight:700;color:var(--cd)">教師用ページ</h1>
+        <p style="font-size:.83rem;color:var(--text-sub);margin-top:.2rem">氏名を選択してログインしてください</p>
+      </div>
+      <div id="fSel" class="fs">
+        <p class="section-title" style="border-color:var(--leaf)">氏名を選択</p>
+        <select id="nameSel" class="input-field select-field" onchange="onNameSel()">
+          <option value="">（読み込み中…）</option>
+        </select>
+        <p class="fe" id="selErr"></p>
+      </div>
+      <div id="fPw" class="fs" style="display:none">
+        <div style="background:var(--cl);border-radius:.75rem;padding:.55rem 1rem;margin-bottom:1rem;font-size:.87rem;color:var(--cd)">
+          <span id="pwLbl" style="font-weight:700"></span> さん、パスワードを入力してください。
+        </div>
+        <p class="section-title" style="border-color:var(--leaf)">パスワード</p>
+        <input class="input-field" type="password" id="inPw" autocomplete="current-password"
+          onkeydown="if(event.key==='Enter')doLogin()">
+        <p class="fe" id="pwErr"></p>
+        <div style="display:flex;gap:.6rem;margin-top:.85rem">
+          <button class="btn btn-gray" onclick="backToSel()" style="flex:1">← 戻る</button>
+          <button class="btn btn-leaf" id="pwBtn" onclick="doLogin()" style="flex:2">ログイン</button>
+        </div>
+      </div>
+      <div id="fSu" class="fs" style="display:none">
+        <div style="background:#fff3e0;border-radius:.75rem;padding:.55rem 1rem;margin-bottom:1rem;font-size:.84rem;color:#bf360c">
+          🔑 <span id="suLbl" style="font-weight:700"></span> さん、初回ログインです。パスワードを設定（4文字以上）。
+        </div>
+        <p class="section-title" style="border-color:var(--leaf)">新しいパスワード</p>
+        <input class="input-field" type="password" id="inP1" placeholder="4文字以上" autocomplete="new-password">
+        <input class="input-field" type="password" id="inP2" placeholder="確認のため再入力"
+          style="margin-top:.45rem" autocomplete="new-password"
+          onkeydown="if(event.key==='Enter')doSetup()">
+        <p class="fe" id="suErr"></p>
+        <div style="display:flex;gap:.6rem;margin-top:.85rem">
+          <button class="btn btn-gray" onclick="backToSel()" style="flex:1">← 戻る</button>
+          <button class="btn btn-mango" id="suBtn" onclick="doSetup()" style="flex:2">登録してログイン</button>
+        </div>
+      </div>
+      <div style="margin-top:1.4rem;padding-top:1rem;border-top:1px solid #e2e8f0;
+                  display:flex;justify-content:center;gap:1.5rem;font-size:.8rem">
+        <a href="javascript:void(0)" onclick="goTo('student')" style="color:var(--text-sub);text-decoration:none">📝 児童用ページへ</a>
+        <a href="javascript:void(0)" onclick="goTo('admin')"   style="color:var(--text-sub);text-decoration:none">🔧 管理者用ログインへ</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ダッシュボード ===== -->
+<div id="vD" style="display:none">
+
+  <div class="dt">
+    <div class="av">👩‍🏫</div>
+    <div style="flex:1">
+      <div style="font-weight:700;color:var(--text-main)" id="dName">-</div>
+      <div style="font-size:.8rem;color:var(--text-sub)" id="dCls">-</div>
+    </div>
+    <div id="dRound" class="badge badge-ocean"></div>
+  </div>
+
+  <div class="tb">
+    <button class="tn on" id="tb0" onclick="swTab(0)">📚 担当学年・学級</button>
+    <button class="tn"    id="tb1" onclick="swTab(1)">🏫 全学年と全学級</button>
+    <button class="tn"    id="tb2" onclick="swTab(2)">🌐 学校全体</button>
+  </div>
+
+  <!-- ── Tab 0: 担当学年・学級 ── -->
+  <div id="tc0">
+    <div id="noClass0" style="display:none">
+      <div class="card" style="text-align:center;padding:2.5rem">
+        <div style="font-size:2.5rem">📋</div>
+        <p style="color:var(--text-sub);margin-top:.75rem">担当学級が設定されていません。<br>管理者に学級の割り当てを依頼してください。</p>
+      </div>
+    </div>
+    <div id="t0Area" style="display:none">
+      <!-- 表示対象セレクター -->
+      <div class="sbox">
+        <span class="sl">📌 表示対象：</span>
+        <select id="t0Sel" class="input-field select-field" onchange="onT0SelChange()"
+          style="margin:0;max-width:320px;flex:1"></select>
+        <!-- 個別児童ドロップダウン（個別モード時のみ表示） -->
+        <select id="t0StuSel" class="input-field select-field" onchange="onT0StuChange()"
+          style="display:none;margin:0;max-width:240px;flex:1"></select>
+      </div>
+      <div class="tbar">
+        <button class="rt on" id="t0R1" onclick="setT0Round(1)">第1回</button>
+        <button class="rt"    id="t0R2" onclick="setT0Round(2)">第2回</button>
+        <button class="rt"    id="t0R3" onclick="setT0Round(3)">第3回</button>
+        <button class="btn btn-ocean" onclick="doPrint()"
+          style="font-size:.82rem;padding:.38rem .9rem;margin-left:auto">🖨️ PDF出力</button>
+      </div>
+      <div id="t0Rpt"></div>
+    </div>
+  </div>
+
+  <!-- ── Tab 1: 全学年と全学級 ── -->
+  <div id="tc1" style="display:none">
+    <div id="t1List"></div>
+    <!-- 詳細表示エリア -->
+    <div id="t1Detail" style="display:none;margin-top:1rem">
+      <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:.75rem;flex-wrap:wrap">
+        <button class="btn btn-gray" onclick="hideT1Detail()" style="font-size:.82rem;padding:.33rem .8rem">← 一覧に戻る</button>
+        <span id="t1DetailTitle" style="font-weight:700;color:var(--cd);font-size:.92rem"></span>
+        <button class="btn btn-ocean" onclick="doPrintDetail()"
+          style="font-size:.82rem;padding:.38rem .9rem;margin-left:auto">🖨️ PDF出力</button>
+      </div>
+      <div class="tbar">
+        <button class="rt on" id="t1DR1" onclick="setT1DRound(1)">第1回</button>
+        <button class="rt"    id="t1DR2" onclick="setT1DRound(2)">第2回</button>
+        <button class="rt"    id="t1DR3" onclick="setT1DRound(3)">第3回</button>
+      </div>
+      <div id="t1Rpt"></div>
+    </div>
+  </div>
+
+  <!-- ── Tab 2: 学校全体 ── -->
+  <div id="tc2" style="display:none">
+    <div class="tbar">
+      <button class="rt on" id="scR1" onclick="setScRound(1)">第1回</button>
+      <button class="rt"    id="scR2" onclick="setScRound(2)">第2回</button>
+      <button class="rt"    id="scR3" onclick="setScRound(3)">第3回</button>
+      <button class="btn btn-ocean" onclick="doPrintSchool()"
+        style="font-size:.82rem;padding:.38rem .9rem;margin-left:auto">🖨️ PDF出力</button>
+    </div>
+    <div id="scRpt"></div>
+  </div>
+
+</div><!-- /vD -->
+</main>
+
+<script>
+// ══════════════════════════════════════════════════
+// 定数・状態
+// ══════════════════════════════════════════════════
+var SCRIPT_URL = '<?= scriptUrl ?>';
+var ROUND_COLS = ['#9e9e9e','#4FC3F7','#FFB347'];
+var CAT_LIST   = [
+  {name:'主体的',  short:'主'},
+  {name:'協働的',  short:'協'},
+  {name:'個別最適',short:'個'},
+];
+
+var ST = {
+  token:'', name:'', classId:'', className:'', gradeId:'', gradeName:'',
+  cfg:{currentRound:1},
+  // Tab0
+  t0Round:1, t0Mode:'grade', t0ClassId:'', t0StudentId:'',
+  t0Data:null, t0GradeInfo:null,
+  // Tab1
+  t1DRound:1, t1Data:null, t1Type:'', t1Id:'',
+  // Tab2
+  scRound:1, scData:null,
+  // 全学年データ（Tab1用）
+  allData:null,
+};
+
+var _selName='', _selHasPw=false;
+var SK='tchrSess';
+function loadS(){try{return JSON.parse(sessionStorage.getItem(SK)||'null');}catch(e){return null;}}
+function saveS(s){sessionStorage.setItem(SK,JSON.stringify(s));}
+function clearS(){sessionStorage.removeItem(SK);}
+function goTo(p){window.top.location.href=SCRIPT_URL+'?page='+p;}
+
+// ══════════════════════════════════════════════════
+// 初期化
+// ══════════════════════════════════════════════════
+window.addEventListener('load',function(){
+  var s=loadS();
+  if(s&&s.token){
+    google.script.run
+      .withSuccessHandler(function(r){r.valid?showDash(Object.assign({},s,r)):(clearS(),showLogin());})
+      .withFailureHandler(function(){showLogin();})
+      .validateSession(s.token);
+  } else { showLogin(); }
+});
+
+// ══════════════════════════════════════════════════
+// ログイン
+// ══════════════════════════════════════════════════
+function showLogin(){
+  hide('vD');show('vL');g('mh').style.display='none';
+  swForm('fSel');
+  ['inPw','inP1','inP2'].forEach(function(id){if(g(id))g(id).value='';});
+  ['selErr','pwErr','suErr'].forEach(function(id){clrE(id);});
+  google.script.run
+    .withSuccessHandler(function(list){
+      var sel=g('nameSel');
+      if(!list||!list.length){sel.innerHTML='<option value="">（教員が登録されていません）</option>';return;}
+      sel.innerHTML='<option value="">（氏名を選んでください）</option>'+
+        list.map(function(t){
+          var lbl=t.class_name?t.name+'（'+t.class_name+'）':t.name;
+          return '<option value="'+e(t.name)+'" data-haspw="'+t.hasPassword+'">'+e(lbl)+'</option>';
+        }).join('');
+    })
+    .withFailureHandler(function(){showToast('教員一覧の読み込みに失敗しました','error');})
+    .getTeacherList();
+}
+function onNameSel(){
+  var sel=g('nameSel'),opt=sel.options[sel.selectedIndex];
+  if(!opt||!opt.value) return;
+  _selName=opt.value;_selHasPw=(opt.dataset.haspw==='true');
+  if(_selHasPw){g('pwLbl').textContent=_selName;swForm('fPw');setTimeout(function(){g('inPw').focus();},80);}
+  else{g('suLbl').textContent=_selName;swForm('fSu');}
+}
+function backToSel(){swForm('fSel');g('nameSel').value='';_selName='';_selHasPw=false;}
+function doLogin(){
+  var pw=gv('inPw');if(!pw){setE('pwErr','パスワードを入力してください。');return;}
+  clrE('pwErr');busy('pwBtn',true,'ログイン中…');
+  google.script.run
+    .withSuccessHandler(function(r){busy('pwBtn',false,'ログイン');r.success?onSuccess(r):setE('pwErr',r.message||'ログインに失敗しました。');})
+    .withFailureHandler(function(){busy('pwBtn',false,'ログイン');setE('pwErr','サーバーエラーが発生しました。');})
+    .loginByName(_selName,'teacher',pw);
+}
+function doSetup(){
+  var p1=gv('inP1'),p2=gv('inP2');
+  if(!p1){setE('suErr','パスワードを入力してください。');return;}
+  if(p1.length<4){setE('suErr','4文字以上で設定してください。');return;}
+  if(p1!==p2){setE('suErr','パスワードが一致しません。');return;}
+  clrE('suErr');busy('suBtn',true,'登録中…');
+  google.script.run
+    .withSuccessHandler(function(r){busy('suBtn',false,'登録してログイン');r.success?onSuccess(r):setE('suErr',r.message||'登録に失敗しました。');})
+    .withFailureHandler(function(){busy('suBtn',false,'登録してログイン');setE('suErr','サーバーエラーが発生しました。');})
+    .registerPasswordByName(_selName,'teacher',p1);
+}
+function onSuccess(r){
+  var s={token:r.token,name:r.name,classId:r.classId||'',className:r.className||''};
+  saveS(s);showDash(s);
+}
+function doLogout(){
+  var s=loadS();if(s&&s.token)google.script.run.withSuccessHandler(function(){}).logoutUser(s.token);
+  clearS();showLogin();
+}
+
+// ══════════════════════════════════════════════════
+// ダッシュボード
+// ══════════════════════════════════════════════════
+function showDash(s){
+  ST.token=s.token;ST.name=s.name||'';ST.classId=s.classId||'';ST.className=s.className||'';
+  g('hName').textContent=ST.name+' 先生';
+  g('dName').textContent=ST.name+' 先生';
+  g('dCls').textContent=ST.className?ST.className+' 担任':'（担任クラス未設定）';
+  g('mh').style.display='block';
+  hide('vL');show('vD');
+  google.script.run
+    .withSuccessHandler(function(cfg){
+      ST.cfg=cfg;
+      var cr=cfg.currentRound;
+      ST.t0Round=ST.t1DRound=ST.scRound=cr;
+      var rb='第'+cr+'回';
+      g('hRound').textContent=rb;g('hRound').style.display='inline-block';g('dRound').textContent=rb;
+      initTab0();
+    })
+    .getSystemConfig();
+}
+
+function swTab(n){
+  [0,1,2].forEach(function(i){
+    g('tb'+i).classList.toggle('on',i===n);
+    g('tc'+i).style.display=(i===n?'block':'none');
+  });
+  if(n===1&&!ST.allData) loadT1();
+  if(n===2&&!ST.scData)  loadScRpt();
+}
+
+// ══════════════════════════════════════════════════
+// Tab 0: 担当学年・学級
+// ══════════════════════════════════════════════════
+function initTab0(){
+  if(!ST.classId){show('noClass0');hide('t0Area');return;}
+  hide('noClass0');show('t0Area');
+  updRoundBtns('t0',ST.t0Round);
+  // 担当学年情報を取得してセレクタ構築
+  google.script.run
+    .withSuccessHandler(function(info){
+      ST.t0GradeInfo=info;
+      ST.gradeId=info.gradeId;ST.gradeName=info.gradeName;
+      buildT0Sel(info);
+      loadT0Report();
+    })
+    .withFailureHandler(function(){showToast('学年情報の取得に失敗しました','error');})
+    .getTeacherGradeInfo(ST.token);
+}
+
+function buildT0Sel(info){
+  var sel=g('t0Sel');
+  var opts='';
+  // 学年全体
+  if(info.gradeId)
+    opts+='<option value="grade|'+e(info.gradeId)+'">📊 '+e(info.gradeName)+'全体</option>';
+  // 担当学級
+  opts+='<option value="class|'+e(ST.classId)+'">⭐ 自分の担当（'+e(ST.className)+'）</option>';
+  // 同学年の他学級
+  (info.classes||[]).forEach(function(c){
+    if(c.class_id!==ST.classId)
+      opts+='<option value="class|'+e(c.class_id)+'">📋 '+e(c.class_name)+'</option>';
+  });
+  // 個別児童
+  opts+='<option value="student|">👤 個別児童</option>';
+  sel.innerHTML=opts;
+  // デフォルト：担当学級
+  sel.value='class|'+ST.classId;
+  ST.t0Mode='class';ST.t0ClassId=ST.classId;
+}
+
+function onT0SelChange(){
+  var v=gv('t0Sel'),parts=v.split('|');
+  var mode=parts[0];
+  hide('t0StuSel');g('t0StuSel').innerHTML='';
+  if(mode==='grade'){
+    ST.t0Mode='grade';ST.t0ClassId='';ST.t0StudentId='';
+    loadT0Report();
+  } else if(mode==='class'){
+    ST.t0Mode='class';ST.t0ClassId=parts[1];ST.t0StudentId='';
+    loadT0Report();
+  } else if(mode==='student'){
+    ST.t0Mode='student';ST.t0StudentId='';
+    // 学級ドロップダウンが必要 → まず担当学級の児童一覧を取得
+    loadT0StudentList(ST.classId);
+  }
+}
+
+function loadT0StudentList(classId){
+  g('t0StuSel').innerHTML='<option value="">（読み込み中…）</option>';
+  show('t0StuSel');
+  google.script.run
+    .withSuccessHandler(function(list){
+      if(!list||!list.length){
+        g('t0StuSel').innerHTML='<option value="">（児童が登録されていません）</option>';
+        return;
+      }
+      g('t0StuSel').innerHTML='<option value="">（児童を選択）</option>'+
+        list.map(function(s){
+          return '<option value="'+e(s.student_id)+'">'+e(s.student_number)+'番 '+e(s.student_name)+'</option>';
+        }).join('');
+      g('t0Rpt').innerHTML='<div style="text-align:center;padding:2rem;color:var(--text-sub)">👆 児童を選択してください</div>';
+    })
+    .withFailureHandler(function(){showToast('児童一覧の取得に失敗しました','error');})
+    .getStudentsForClass(ST.token,classId);
+}
+
+function onT0StuChange(){
+  var sid=gv('t0StuSel');
+  if(!sid){g('t0Rpt').innerHTML='<div style="text-align:center;padding:2rem;color:var(--text-sub)">👆 児童を選択してください</div>';return;}
+  ST.t0StudentId=sid;
+  loadT0Report();
+}
+
+function setT0Round(r){ST.t0Round=r;updRoundBtns('t0',r);if(ST.t0Data)renderT0(ST.t0Data);}
+
+function loadT0Report(){
+  if(ST.t0Mode==='student'&&!ST.t0StudentId) return;
+  g('t0Rpt').innerHTML=loading();
+  if(ST.t0Mode==='grade'){
+    google.script.run
+      .withSuccessHandler(function(d){ST.t0Data=d;renderT0(d);})
+      .withFailureHandler(function(){g('t0Rpt').innerHTML=errHtml('データの取得に失敗しました');})
+      .getGradeReport(ST.token,ST.gradeId);
+  } else if(ST.t0Mode==='class'){
+    google.script.run
+      .withSuccessHandler(function(d){ST.t0Data=d;renderT0(d);})
+      .withFailureHandler(function(){g('t0Rpt').innerHTML=errHtml('データの取得に失敗しました');})
+      .getReportData(ST.token,ST.t0ClassId);
+  } else {
+    google.script.run
+      .withSuccessHandler(function(d){ST.t0Data=d;renderT0(d);})
+      .withFailureHandler(function(){g('t0Rpt').innerHTML=errHtml('データの取得に失敗しました');})
+      .getStudentReport(ST.token,ST.t0StudentId);
+  }
+}
+function renderT0(d){g('t0Rpt').innerHTML=buildRpt(d,ST.t0Round,true);}
+
+// ══════════════════════════════════════════════════
+// Tab 1: 全学年と全学級
+// ══════════════════════════════════════════════════
+function loadT1(){
+  g('t1List').innerHTML=loading();
+  google.script.run
+    .withSuccessHandler(function(d){ST.allData=d;renderT1List();})
+    .withFailureHandler(function(){g('t1List').innerHTML=errHtml('データの取得に失敗しました');})
+    .getGradesAndClasses(ST.token);
+}
+function renderT1List(){
+  var d=ST.allData;
+  if(!d||!d.grades||!d.grades.length){g('t1List').innerHTML='<div style="text-align:center;padding:2rem;color:var(--text-sub)">データがありません</div>';return;}
+  var html=d.grades.map(function(gr,gi){
+    var clsRows=gr.classes.map(function(c){
+      var stuRows=c.students.map(function(s){
+        return '<tr onclick="openT1Detail(\'student\',\''+e(s.student_id)+'\',\''+e(s.student_name)+'\')">'
+          +'<td style="padding-left:3.5rem">👤 <span class="stag">個票</span> '+e(s.student_number)+'番 '+e(s.student_name)+'</td>'
+          +'<td>-</td><td>-</td><td>-</td><td>-</td></tr>';
+      }).join('');
+      return '<tr onclick="openT1Detail(\'class\',\''+e(c.class_id)+'\',\''+e(c.class_name)+'\')">'
+        +'<td style="padding-left:2.2rem">📋 '+e(c.class_name)+'</td>'
+        +'<td style="color:var(--text-sub)">'+c.studentCount+'名</td>'
+        +'<td style="text-align:center;color:var(--text-sub)">'+c.answeredCount+'名</td>'
+        +'<td colspan="2" style="text-align:center;color:#4FC3F7;font-size:.8rem">クリックで詳細 →</td></tr>'
+        +stuRows;
+    }).join('');
+    return '<div class="ga" id="ga'+gi+'">'
+      +'<div class="gah" onclick="toggleGa('+gi+')">'
+        +'<span style="font-size:1.1rem">📚</span>'
+        +'<span style="flex:1">'+e(gr.grade_name)+'</span>'
+        +'<span style="font-size:.8rem;color:var(--text-sub)">'+gr.classes.length+'学級</span>'
+        +'<button class="btn btn-ocean" onclick="event.stopPropagation();openT1Detail(\'grade\',\''+e(gr.grade_id)+'\',\''+e(gr.grade_name)+'全体\')" style="font-size:.75rem;padding:.25rem .65rem">学年レポート</button>'
+        +'<span style="font-size:.9rem;margin-left:.3rem" id="gaArr'+gi+'">▶</span>'
+      +'</div>'
+      +'<div class="gac" id="gac'+gi+'">'
+        +'<div style="overflow-x:auto"><table class="ct"><thead><tr>'
+          +'<th>学級 / 児童</th><th>在籍</th><th>回答</th><th>主体的</th><th>協働的</th></tr></thead>'
+          +'<tbody>'+clsRows+'</tbody></table></div>'
+      +'</div></div>';
+  }).join('');
+  g('t1List').innerHTML=html;
+}
+function toggleGa(i){
+  var el=g('gac'+i),arr=g('gaArr'+i);
+  var open=el.classList.toggle('open');
+  arr.textContent=open?'▼':'▶';
+}
+function openT1Detail(type,id,label){
+  ST.t1Type=type;ST.t1Id=id;ST.t1DRound=ST.cfg.currentRound;
+  g('t1DetailTitle').textContent=label;
+  updRoundBtns('t1D',ST.t1DRound);
+  show('t1Detail');
+  loadT1Detail();
+}
+function loadT1Detail(){
+  g('t1Rpt').innerHTML=loading();
+  if(ST.t1Type==='grade'){
+    google.script.run
+      .withSuccessHandler(function(d){ST.t1Data=d;g('t1Rpt').innerHTML=buildRpt(d,ST.t1DRound,false);})
+      .withFailureHandler(function(){g('t1Rpt').innerHTML=errHtml('データの取得に失敗しました');})
+      .getGradeReport(ST.token,ST.t1Id);
+  } else if(ST.t1Type==='class'){
+    google.script.run
+      .withSuccessHandler(function(d){ST.t1Data=d;g('t1Rpt').innerHTML=buildRpt(d,ST.t1DRound,false);})
+      .withFailureHandler(function(){g('t1Rpt').innerHTML=errHtml('データの取得に失敗しました');})
+      .getReportData(ST.token,ST.t1Id);
+  } else {
+    google.script.run
+      .withSuccessHandler(function(d){ST.t1Data=d;g('t1Rpt').innerHTML=buildRpt(d,ST.t1DRound,false);})
+      .withFailureHandler(function(){g('t1Rpt').innerHTML=errHtml('データの取得に失敗しました');})
+      .getStudentReport(ST.token,ST.t1Id);
+  }
+}
+function setT1DRound(r){ST.t1DRound=r;updRoundBtns('t1D',r);if(ST.t1Data)g('t1Rpt').innerHTML=buildRpt(ST.t1Data,r,false);}
+function hideT1Detail(){hide('t1Detail');ST.t1Data=null;}
+function doPrintDetail(){
+  if(!ST.t1Data){showToast('先にレポートを読み込んでください','error');return;}
+  makePrintArea(ST.t1Data,ST.t1DRound);window.print();
+}
+
+// ══════════════════════════════════════════════════
+// Tab 2: 学校全体
+// ══════════════════════════════════════════════════
+function setScRound(r){ST.scRound=r;updRoundBtns('sc',r);if(ST.scData)g('scRpt').innerHTML=buildRpt(ST.scData,r,true);}
+function loadScRpt(){
+  g('scRpt').innerHTML=loading();
+  google.script.run
+    .withSuccessHandler(function(d){ST.scData=d;g('scRpt').innerHTML=buildRpt(d,ST.scRound,true);})
+    .withFailureHandler(function(){g('scRpt').innerHTML=errHtml('データの取得に失敗しました');})
+    .getSchoolReport(ST.token);
+}
+
+// ══════════════════════════════════════════════════
+// レポートカード HTML構築
+// ══════════════════════════════════════════════════
+function buildRpt(d,round,canEdit){
+  var ai  = d.aiCaches ? d.aiCaches[round] : null;
+  var msg = d.messages ? d.messages[round] : '';
+  var cid = d.classId||'';
+  var isSchool  = (cid==='SCHOOL');
+  var isGrade   = !!d.isGrade;
+  var isStudent = !!d.isStudent;
+
+  // タイトル
+  var titleLbl = isSchool ? '学校全体'
+    : isGrade   ? e(d.gradeName)+'全体'
+    : isStudent ? e(d.gradeName)+' '+e(d.className)+' '+e(d.studentNumber)+'番 '+e(d.studentName)
+    : e(d.gradeName)+' '+e(d.className);
+
+  // ブロックインジケーター
+  var indHtml=CAT_LIST.map(function(cat){
+    var rows=[1,2,3].map(function(r){
+      var s=d.roundData[r]&&d.roundData[r].scores?d.roundData[r].scores[cat.name]:null;
+      var pct=(s!==null&&s!==undefined)?s.toFixed(1)+'%':'';
+      return '<div class="ind-row">'
+        +'<span class="ind-rnd">第'+r+'回</span>'
+        +'<div class="ind-blks">'+buildBlocks(s,r-1)+'</div>'
+        +(pct?'<span class="ind-pct">'+pct+'</span>':'<span class="ind-na">未回答</span>')
+        +'</div>';
+    }).join('');
+    return '<div class="ind-cat"><div class="ind-lbl">'+e(cat.short)+'：'+e(cat.name)+'な学び</div>'+rows+'</div>';
+  }).join('');
+
+  // AI考察 cacheId
+  var cacheId=cid;
+  var genFnName=isSchool?'doGenSchoolAi':isGrade?'doGenGradeAi':isStudent?'doGenStudentAi':'doGenClassAi';
+  var genArg=isSchool?round:isGrade?'\''+d.gradeId+'\','+round:isStudent?'\''+d.studentId+'\','+round:'\''+cid+'\','+round;
+  var btnId='aiBtn_'+cid+'_'+round;
+  var aiHtml=
+    '<div class="ac">'
+      +'<span class="atg atg-g">成長点</span>'
+      +'<div id="aiG_'+cid+'_'+round+'" class="atx">'+(ai&&ai.growth?e(ai.growth):'<span class="aem">まだ生成されていません</span>')+'</div>'
+    +'</div>'
+    +'<div class="ac">'
+      +'<span class="atg atg-c">'+(isStudent?'支援のポイント':'課題点')+'</span>'
+      +'<div id="aiC_'+cid+'_'+round+'" class="atx">'+(ai&&ai.challenge?e(ai.challenge):'<span class="aem">まだ生成されていません</span>')+'</div>'
+    +'</div>'
+    +(canEdit
+      ?'<div class="agen">'
+          +'<button class="btn btn-ocean" id="'+btnId+'" onclick="'+genFnName+'('+genArg+')" style="font-size:.88rem">🤖 AI考察を生成</button>'
+          +'<p>心理学・行動経済学・非認知能力の観点から分析</p>'
+          +(ai?'<p style="font-size:.72rem;color:#aaa">生成: '+e(ai.generatedAt||'-')+'</p>':'')
+        +'</div>'
+      :'');
+
+  // メッセージ
+  var mDid='msgD_'+cid+'_'+round,mTid='msgT_'+cid+'_'+round,mEid='msgE_'+cid+'_'+round;
+  var msgHtml=canEdit
+    ?'<div class="rf"><span class="rfl">✉️ 主任より：</span><div style="flex:1">'
+        +'<div id="'+mDid+'" class="rfm" style="'+(msg?'':'font-style:italic;color:#aaa')+'">'+(msg?e(msg):'（まだメッセージがありません）')+'</div>'
+        +'<div class="me" id="'+mEid+'"><textarea class="mt" id="'+mTid+'" rows="2">'+e(msg)+'</textarea>'
+          +'<div style="display:flex;gap:.5rem;margin-top:.4rem;justify-content:flex-end">'
+            +'<button class="btn btn-gray" onclick="cancelMsg(\''+cid+'\','+round+')" style="font-size:.8rem;padding:.28rem .7rem">キャンセル</button>'
+            +'<button class="btn btn-leaf" onclick="doSaveMsg(\''+cid+'\','+round+')" style="font-size:.8rem;padding:.28rem .7rem">保存</button>'
+          +'</div></div>'
+        +'<button class="btn btn-gray" onclick="editMsg(\''+cid+'\','+round+')" style="font-size:.75rem;padding:.2rem .6rem;margin-top:.3rem">✏️ 編集</button>'
+      +'</div></div>'
+    :'<div class="rf"><span class="rfl">✉️ 主任より：</span><span class="rfm">'+(msg?e(msg):'<span style="color:#aaa;font-style:italic">（メッセージなし）</span>')+'</span></div>';
+
+  return '<div class="rc">'
+    +'<div class="rh">'
+      +(isStudent?'<span class="stag">個票</span>':'')
+      +'<span style="font-size:.82rem;color:#666">'+e(d.schoolName)+'</span>'
+      +'<span style="color:#b2dfdb;margin:0 .2rem">｜</span>'
+      +'<span style="font-size:1rem;font-weight:700">'+titleLbl+'</span>'
+      +'<span style="flex:1;font-size:.8rem;color:#666">'+e(d.surveyTitle||'アンケート')+'</span>'
+      +'<span class="badge badge-ocean">第'+round+'回</span>'
+    +'</div>'
+    +'<div class="rb">'
+      +'<div class="rl"><div class="rsec" style="border-color:var(--ocean)">📊 学びの変容（全3回）</div>'+indHtml+'</div>'
+      +'<div class="rr"><div class="rsec" style="border-color:var(--leaf)">🤖 AI考察（第'+round+'回）</div>'+aiHtml+'</div>'
+    +'</div>'
+    +msgHtml
+    +'</div>';
+}
+
+// ══════════════════════════════════════════════════
+// ブロック生成
+// ══════════════════════════════════════════════════
+function buildBlocks(score,roundIdx){
+  var col=ROUND_COLS[roundIdx]||'#9e9e9e';
+  var filled=(score!==null&&score!==undefined)?Math.min(10,Math.max(0,Math.round(score/10))):0;
+  var html='';
+  for(var i=0;i<10;i++) html+='<span class="blk" style="background:'+(i<filled?col:'#e0e0e0')+'"></span>';
+  return html;
+}
+
+// ══════════════════════════════════════════════════
+// AI生成
+// ══════════════════════════════════════════════════
+function doGenClassAi(cid,round){
+  var bid='aiBtn_'+cid+'_'+round;busy(bid,true,'🤖 生成中…');
+  google.script.run
+    .withSuccessHandler(function(r){onAiDone(r,bid,cid,round);})
+    .withFailureHandler(function(){busy(bid,false,'🤖 AI考察を生成');showToast('AI生成に失敗しました','error',5000);})
+    .generateAiAnalysis(ST.token,cid,round);
+}
+function doGenGradeAi(gradeId,round){
+  var cid='GR_'+gradeId;var bid='aiBtn_'+cid+'_'+round;busy(bid,true,'🤖 生成中…');
+  google.script.run
+    .withSuccessHandler(function(r){onAiDone(r,bid,cid,round);})
+    .withFailureHandler(function(){busy(bid,false,'🤖 AI考察を生成');showToast('AI生成に失敗しました','error',5000);})
+    .generateGradeAiAnalysis(ST.token,gradeId,round);
+}
+function doGenStudentAi(studentId,round){
+  var cid='STU_'+studentId;var bid='aiBtn_'+cid+'_'+round;busy(bid,true,'🤖 生成中…');
+  google.script.run
+    .withSuccessHandler(function(r){onAiDone(r,bid,cid,round);})
+    .withFailureHandler(function(){busy(bid,false,'🤖 AI考察を生成');showToast('AI生成に失敗しました','error',5000);})
+    .generateStudentAiAnalysis(ST.token,studentId,round);
+}
+function doGenSchoolAi(round){
+  var cid='SCHOOL';var bid='aiBtn_'+cid+'_'+round;busy(bid,true,'🤖 生成中…');
+  google.script.run
+    .withSuccessHandler(function(r){onAiDone(r,bid,cid,round);})
+    .withFailureHandler(function(){busy(bid,false,'🤖 AI考察を生成');showToast('AI生成に失敗しました','error',5000);})
+    .generateSchoolAiAnalysis(ST.token,round);
+}
+function onAiDone(r,bid,cid,round){
+  busy(bid,false,'🤖 AI考察を再生成');
+  if(r.success){
+    var gEl=g('aiG_'+cid+'_'+round),cEl=g('aiC_'+cid+'_'+round);
+    if(gEl) gEl.innerHTML=e(r.growth);
+    if(cEl) cEl.innerHTML=e(r.challenge);
+    showToast('AI考察を生成しました','success');
+  } else { showToast(r.message||'AI生成に失敗しました','error',5000); }
+}
+
+// ══════════════════════════════════════════════════
+// メッセージ編集
+// ══════════════════════════════════════════════════
+function editMsg(cid,round){g('msgD_'+cid+'_'+round).style.display='none';g('msgE_'+cid+'_'+round).style.display='block';}
+function cancelMsg(cid,round){g('msgD_'+cid+'_'+round).style.display='block';g('msgE_'+cid+'_'+round).style.display='none';}
+function doSaveMsg(cid,round){
+  var msg=(g('msgT_'+cid+'_'+round)||{value:''}).value.trim();
+  google.script.run
+    .withSuccessHandler(function(r){
+      if(r.success){
+        var disp=g('msgD_'+cid+'_'+round);
+        if(disp){disp.innerHTML=msg?e(msg):'<span style="color:#aaa;font-style:italic">（メッセージなし）</span>';disp.style.display='block';}
+        if(g('msgE_'+cid+'_'+round)) g('msgE_'+cid+'_'+round).style.display='none';
+        showToast('メッセージを保存しました','success');
+      } else { showToast(r.message||'保存に失敗しました','error'); }
+    })
+    .withFailureHandler(function(){showToast('保存に失敗しました','error');})
+    .saveMessage(ST.token,cid,round,msg);
+}
+
+// ══════════════════════════════════════════════════
+// PDF印刷
+// ══════════════════════════════════════════════════
+function doPrint(){
+  if(!ST.t0Data){showToast('先にレポートを読み込んでください','error');return;}
+  makePrintArea(ST.t0Data,ST.t0Round);window.print();
+}
+function doPrintSchool(){
+  if(!ST.scData){showToast('先にデータを読み込んでください','error');return;}
+  makePrintArea(ST.scData,ST.scRound);window.print();
+}
+
+// ══════════════════════════════════════════════════
+// 印刷エリア構築（A4横・最適化）
+// ══════════════════════════════════════════════════
+function makePrintArea(d,round){
+  var ai  = d.aiCaches ? d.aiCaches[round] : null;
+  var msg = d.messages ? d.messages[round] : '';
+  var today=new Date().toLocaleDateString('ja-JP');
+  var isStudent=!!d.isStudent;
+  var titleLbl = (d.classId==='SCHOOL') ? '学校全体'
+    : d.isGrade  ? e(d.gradeName)+'全体'
+    : isStudent  ? e(d.gradeName)+' '+e(d.className)+' '+e(d.studentNumber)+'番 '+e(d.studentName)
+    : e(d.gradeName)+' '+e(d.className);
+
+  var pInd=CAT_LIST.map(function(cat){
+    var rows=[1,2,3].map(function(r){
+      var s=d.roundData[r]?d.roundData[r].scores[cat.name]:null;
+      var filled=(s!==null&&s!==undefined)?Math.min(10,Math.max(0,Math.round(s/10))):0;
+      var col=ROUND_COLS[r-1];
+      var blks='';for(var i=0;i<10;i++) blks+='<span class="pblk" style="background:'+(i<filled?col:'#e0e0e0')+'"></span>';
+      var pct=(s!==null&&s!==undefined)?s.toFixed(1)+'%':'未回答';
+      return '<div class="pir"><span class="pin">第'+r+'回</span><div>'+blks+'</div><span class="pipc">'+pct+'</span></div>';
+    }).join('');
+    return '<div class="pic"><div class="pil">'+e(cat.short)+'：'+e(cat.name)+'な学び</div>'+rows+'</div>';
+  }).join('');
+
+  g('pa').innerHTML=
+    '<div class="pp">'
+      +'<div class="ph">'
+        +(isStudent?'<span class="pstag">個票</span>':'')
+        +'<span class="psc">'+e(d.schoolName)+'</span>'
+        +'<span style="color:#b2dfdb;margin:0 2mm">｜</span>'
+        +'<span class="pcl">'+titleLbl+'</span>'
+        +'<span class="ptl">'+e(d.surveyTitle||'アンケート')+'</span>'
+        +'<span class="prn">第'+round+'回</span>'
+        +'<span class="pdt">出力日: '+today+'</span>'
+      +'</div>'
+      +'<div class="pbody">'
+        +'<div class="plft">'
+          +'<div class="pst">📊 学びの変容（全3回）</div>'
+          +pInd
+        +'</div>'
+        +'<div class="prgt">'
+          +'<div class="pst">🤖 AI考察（第'+round+'回）</div>'
+          +'<div class="pac"><span class="patg patg-g">成長点</span><div class="patx">'+(ai&&ai.growth?e(ai.growth):'（未生成）')+'</div></div>'
+          +'<div class="pac"><span class="patg patg-c">'+(isStudent?'支援のポイント':'課題点')+'</span><div class="patx">'+(ai&&ai.challenge?e(ai.challenge):'（未生成）')+'</div></div>'
+        +'</div>'
+      +'</div>'
+      +'<div class="pmsg">'
+        +'<span class="pml">✉️ 主任より：</span>'
+        +'<span class="pmt">'+(msg?e(msg):'（メッセージなし）')+'</span>'
+      +'</div>'
+    +'</div>';
+}
+
+// ══════════════════════════════════════════════════
+// ラウンドボタン更新
+// ══════════════════════════════════════════════════
+function updRoundBtns(p,r){[1,2,3].forEach(function(i){var el=g(p+'R'+i);if(el)el.classList.toggle('on',i===r);});}
+
+// ══════════════════════════════════════════════════
+// ユーティリティ
+// ══════════════════════════════════════════════════
+function scColor(s){if(s===null||s===undefined)return '#a0aec0';if(s>=80)return '#66bb6a';if(s>=60)return '#4FC3F7';if(s>=40)return '#FFB347';return '#e57373';}
+function loading(){return '<div style="text-align:center;padding:3rem"><div class="spinner" style="margin:0 auto"></div><p style="color:var(--text-sub);margin-top:1rem">読み込み中…</p></div>';}
+function errHtml(m){return '<div style="color:#e53e3e;padding:1rem;text-align:center">⚠️ '+e(m)+'</div>';}
+function swForm(id){['fSel','fPw','fSu'].forEach(function(f){var el=g(f);if(el){el.style.display=(f===id?'block':'none');if(f===id){el.classList.remove('fs');void el.offsetWidth;el.classList.add('fs');}}});}
+function g(id){return document.getElementById(id);}
+function gv(id){return(g(id)||{value:''}).value.trim();}
+function show(id){if(g(id))g(id).style.display='block';}
+function hide(id){if(g(id))g(id).style.display='none';}
+function setE(id,m){var el=g(id);if(el){el.textContent=m;el.style.display='block';}}
+function clrE(id){var el=g(id);if(el){el.style.display='none';el.textContent='';}}
+function e(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function busy(id,on,lb){var b=g(id);if(!b)return;b.disabled=on;if(on){b.dataset.o=b.textContent;b.textContent=lb||'…';}else{b.textContent=b.dataset.o||b.textContent;}}
+</script>
+</body>
+</html>
